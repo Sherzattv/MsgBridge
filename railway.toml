@@ -1,0 +1,12 @@
+[build]
+  command = "npm install"
+
+[build.environment]
+  NODE_VERSION = "18"
+
+[[services]]
+  name = "msgbridge"
+  
+[services.env]
+  PORT = "3000"
+  NODE_ENV = "production"

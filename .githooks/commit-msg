@@ -1,0 +1,42 @@
+#!/bin/sh
+
+# ===========================================
+# Commit-msg hook for MsgBridge
+# Validates conventional commit format
+# ===========================================
+
+commit_msg_file=$1
+commit_msg=$(cat "$commit_msg_file")
+
+# Conventional commit pattern
+pattern="^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\(.+\))?: .{1,50}"
+
+if ! echo "$commit_msg" | grep -qE "$pattern"; then
+  echo "❌ Invalid commit message format!"
+  echo ""
+  echo "Commit message must follow Conventional Commits format:"
+  echo "  <type>(<scope>): <description>"
+  echo ""
+  echo "Types:"
+  echo "  feat     - A new feature"
+  echo "  fix      - A bug fix"
+  echo "  docs     - Documentation changes"
+  echo "  style    - Code style changes (formatting, semicolons)"
+  echo "  refactor - Code refactoring"
+  echo "  test     - Adding or updating tests"
+  echo "  chore    - Maintenance tasks"
+  echo "  perf     - Performance improvements"
+  echo "  ci       - CI/CD changes"
+  echo "  build    - Build system changes"
+  echo "  revert   - Reverting changes"
+  echo ""
+  echo "Examples:"
+  echo "  feat: add WhatsApp integration"
+  echo "  fix(auth): resolve token refresh issue"
+  echo "  docs: update API documentation"
+  echo ""
+  exit 1
+fi
+
+echo "✅ Commit message format is valid!"
+exit 0

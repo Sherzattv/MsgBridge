@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MsgBridge — Instagram DM Webhook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+      min-height: 100vh;
+      color: #ffffff;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #E1306C 0%, #F77737 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #E1306C 0%, #F77737 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Account Card */
+    .account-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .account-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #E1306C 0%, #F77737 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      overflow: hidden;
+    }
+
+    .account-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .account-details h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .account-username {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-connected {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Connect Button */
+    .connect-card {
+      text-align: center;
+      padding: 60px 24px;
+    }
+
+    .connect-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+      background: linear-gradient(135deg, #E1306C 0%, #F77737 100%);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+    }
+
+    .connect-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .connect-description {
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 32px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #E1306C 0%, #F77737 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(225, 48, 108, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: white;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #E1306C;
+      box-shadow: 0 0 0 3px rgba(225, 48, 108, 0.2);
+    }
+
+    .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .form-hint {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 8px;
+    }
+
+    /* API Key */
+    .api-key-container {
+      display: flex;
+      gap: 12px;
+    }
+
+    .api-key-input {
+      flex: 1;
+      font-family: 'Monaco', 'Consolas', monospace;
+      font-size: 13px;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .stat-item {
+      background: rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #E1306C 0%, #F77737 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 4px;
+    }
+
+    /* Actions */
+    .card-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding-top: 40px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 13px;
+    }
+
+    .footer a {
+      color: #E1306C;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">🔗</div>
+        <span class="logo-text">MsgBridge</span>
+      </div>
+      <% if (account) { %>
+        <form action="/disconnect" method="POST" style="margin: 0;">
+          <button type="submit" class="btn btn-secondary btn-sm">Отключить</button>
+        </form>
+      <% } %>
+    </header>
+
+    <!-- Alerts -->
+    <% if (error) { %>
+      <div class="alert alert-error">
+        ⚠️ <%= error === 'no_instagram_business_account' ? 'Instagram Business аккаунт не найден. Убедитесь, что ваш Instagram подключен к Facebook Page.' : error %>
+      </div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success">
+        ✅ <%= success === 'connected' ? 'Instagram успешно подключён!' : 
+              success === 'webhook_updated' ? 'Webhook URL обновлён!' : 
+              success === 'key_regenerated' ? 'API ключ обновлён!' :
+              success === 'disconnected' ? 'Аккаунт отключён.' : success %>
+      </div>
+    <% } %>
+
+    <% if (!account) { %>
+      <!-- Not Connected State -->
+      <div class="card connect-card">
+        <div class="connect-icon">📸</div>
+        <h2 class="connect-title">Подключите Instagram</h2>
+        <p class="connect-description">
+          Получайте сообщения из Instagram Direct прямо в ваш n8n webhook. 
+          Безопасно через официальный Meta API.
+        </p>
+        <a href="/auth/instagram" class="btn btn-primary">
+          Подключить Instagram
+        </a>
+      </div>
+    <% } else { %>
+      <!-- Connected State -->
+      
+      <!-- Account Info -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Instagram аккаунт</span>
+          <span class="status-badge status-connected">
+            <span class="status-dot"></span>
+            Подключено
+          </span>
+        </div>
+        <div class="account-info">
+          <div class="account-avatar">
+            <% if (account.ig_profile_picture) { %>
+              <img src="<%= account.ig_profile_picture %>" alt="Avatar">
+            <% } else { %>
+              📸
+            <% } %>
+          </div>
+          <div class="account-details">
+            <h3><%= account.ig_name || account.ig_username %></h3>
+            <span class="account-username">@<%= account.ig_username %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Статистика за сегодня</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-value"><%= stats ? stats.incoming : 0 %></div>
+            <div class="stat-label">Входящих</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value"><%= stats ? stats.outgoing : 0 %></div>
+            <div class="stat-label">Исходящих</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Webhook URL -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Webhook URL</span>
+        </div>
+        <form action="/settings/webhook" method="POST">
+          <div class="form-group">
+            <label class="form-label">URL для получения сообщений</label>
+            <input 
+              type="url" 
+              name="webhook_url" 
+              class="form-input" 
+              placeholder="https://your-n8n.com/webhook/instagram"
+              value="<%= account.webhook_url || '' %>"
+            >
+            <p class="form-hint">
+              Входящие сообщения будут отправляться POST-запросом на этот URL
+            </p>
+          </div>
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+        </form>
+      </div>
+
+      <!-- API Key -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">API Key</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Для отправки сообщений из n8n</label>
+          <div class="api-key-container">
+            <input 
+              type="text" 
+              class="form-input api-key-input" 
+              value="<%= account.api_key %>" 
+              readonly
+              id="apiKey"
+            >
+            <button type="button" class="btn btn-secondary" onclick="copyApiKey()">
+              📋 Копировать
+            </button>
+          </div>
+        </div>
+        <div class="card-actions">
+          <form action="/settings/regenerate-key" method="POST" style="margin: 0;">
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Старый ключ перестанет работать. Продолжить?')">
+              🔄 Сгенерировать новый
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- API Docs -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Отправка сообщений</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">HTTP Request в n8n</label>
+          <pre style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 10px; overflow-x: auto; font-size: 13px;">
+POST <%= baseUrl %>/api/v1/send
+Authorization: Bearer <%= account.api_key %>
+Content-Type: application/json
+
+{
+  "recipient_id": "{{$json.sender.id}}",
+  "message": "Ваш ответ здесь"
+}</pre>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>MsgBridge — Instagram DM Webhook Bridge для <a href="https://n8n.io" target="_blank">n8n</a></p>
+    </footer>
+  </div>
+
+  <script>
+    function copyApiKey() {
+      const input = document.getElementById('apiKey');
+      input.select();
+      document.execCommand('copy');
+      alert('API ключ скопирован!');
+    }
+  </script>
+</body>
+</html>
