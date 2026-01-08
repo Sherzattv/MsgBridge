@@ -225,6 +225,66 @@
                     </div>
                   </div>
                 </section>
+
+                <!-- Meta Compliance Section -->
+                <section class="card" aria-labelledby="compliance-title">
+                  <div class="card__header">
+                    <h2 id="compliance-title" class="card__title">// META_COMPLIANCE</h2>
+                    <span class="badge badge--warning">
+                      <span class="badge__dot" aria-hidden="true"></span>
+                      required
+                    </span>
+                  </div>
+
+                  <div class="compliance">
+                    <div class="compliance__item">
+                      <div class="compliance__header">
+                        <span class="compliance__icon">🤖</span>
+                        <div class="compliance__info">
+                          <div class="compliance__title">Bot Disclosure</div>
+                          <div class="compliance__desc">Автоматическое уведомление, что пользователь общается с ботом
+                          </div>
+                        </div>
+                        <span class="badge badge--success">✓ Enabled</span>
+                      </div>
+                    </div>
+
+                    <div class="compliance__item">
+                      <div class="compliance__header">
+                        <span class="compliance__icon">💬</span>
+                        <div class="compliance__info">
+                          <div class="compliance__title">Human Escalation</div>
+                          <div class="compliance__desc">Quick Reply кнопка для перевода на живого оператора</div>
+                        </div>
+                        <span class="badge badge--success">✓ Enabled</span>
+                      </div>
+                    </div>
+
+                    <div class="compliance__item">
+                      <div class="compliance__header">
+                        <span class="compliance__icon">🚫</span>
+                        <div class="compliance__info">
+                          <div class="compliance__title">Media Caching</div>
+                          <div class="compliance__desc">Медиа файлы НЕ сохраняются локально (используем CDN URL)</div>
+                        </div>
+                        <span class="badge badge--success">✓ Compliant</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form__group" style="margin-top: 1rem;">
+                    <label class="form__label">API для Bot Disclosure</label>
+                    <div class="code">
+                      <pre class="code__block"><span class="syn-keyword">POST</span> <%= baseUrl %>/api/v1/bot-disclosure
+<span class="syn-property">Authorization:</span> <span class="syn-string">Bearer <%= account.api_key %></span>
+
+{
+  <span class="syn-property">"recipient_id"</span>: <span class="syn-string">"{{$json.sender.id}}"</span>
+}</pre>
+                    </div>
+                    <p class="form__hint">Отправляет disclosure с Quick Reply кнопкой "Связаться с человеком"</p>
+                  </div>
+                </section>
                 <% } %>
 
                   <!-- Footer -->

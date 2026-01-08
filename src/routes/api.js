@@ -139,4 +139,89 @@ router.post('/test-webhook', authenticateApiKey, async (req, res) => {
     }
 });
 
+/**
+ * POST /api/v1/send-with-quick-replies
+ * Send a message with Quick Reply buttons (for human escalation)
+ */
+router.post('/send-with-quick-replies', authenticateApiKey, async (req, res) => {
+    const { recipient_id, message, quick_replies } = req.body;
+
+    if (!recipient_id || !message) {
+        return res.status(400).json({
+            error: 'Missing required fields: recipient_id, message'
+        });
+    }
+
+    // Default quick replies if not provided
+    const replies = quick_replies || [
+        {
+            content_type: 'text',
+            title: '💬 Связаться с человеком',
+            payload: 'HUMAN_ESCALATION',
+        },
+    ];
+
+    try {
+        const result = await instagramService.sendMessageWithQuickReplies(
+            req.account.ig_user_id,
+            recipient_id,
+            message,
+            replies,
+            req.account.page_access_token
+        );
+
+        await accountService.logMessage(req.account.id, 'out', result.message_id);
+
+        res.json({
+            success: true,
+            message_id: result.message_id,
+        });
+    } catch (err) {
+        console.error('Send message with quick replies error:', err);
+        res.status(500).json({
+            error: 'Failed to send message',
+            details: err.response?.data?.error?.message || err.message,
+        });
+    }
+});
+
+/**
+ * POST /api/v1/bot-disclosure
+ * Send Bot Disclosure message (Meta Compliance requirement)
+ */
+router.post('/bot-disclosure', authenticateApiKey, async (req, res) => {
+    const { recipient_id, custom_text } = req.body;
+
+    if (!recipient_id) {
+        return res.status(400).json({
+            error: 'Missing required field: recipient_id'
+        });
+    }
+
+    try {
+        const disclosureText = custom_text || req.account.bot_disclosure_text;
+
+        const result = await instagramService.sendBotDisclosure(
+            req.account.ig_user_id,
+            recipient_id,
+            req.account.page_access_token,
+            disclosureText
+        );
+
+        await accountService.logMessage(req.account.id, 'out', result.message_id);
+
+        res.json({
+            success: true,
+            message_id: result.message_id,
+            disclosure_sent: true,
+        });
+    } catch (err) {
+        console.error('Send bot disclosure error:', err);
+        res.status(500).json({
+            error: 'Failed to send bot disclosure',
+            details: err.response?.data?.error?.message || err.message,
+        });
+    }
+});
+
 module.exports = router;

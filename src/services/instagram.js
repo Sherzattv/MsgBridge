@@ -143,6 +143,84 @@ class InstagramService {
             throw error;
         }
     }
+
+    /**
+     * Send Bot Disclosure message (Meta Compliance)
+     * Required: Disclose that user is talking to a bot
+     */
+    async sendBotDisclosure(igAccountId, recipientId, accessToken, customText = null) {
+        const defaultDisclosure = `👋 Привет! Это автоматизированный ответ.
+
+🤖 Вы общаетесь с ботом, который помогает обрабатывать сообщения.
+
+💬 Если хотите связаться с живым человеком, напишите "оператор" или "человек".`;
+
+        const text = customText || defaultDisclosure;
+
+        try {
+            const response = await axios.post(
+                `${GRAPH_API}/${igAccountId}/messages`,
+                {
+                    recipient: { id: recipientId },
+                    message: {
+                        text: text,
+                        quick_replies: [
+                            {
+                                content_type: 'text',
+                                title: '💬 Связаться с человеком',
+                                payload: 'HUMAN_ESCALATION',
+                            },
+                        ],
+                    },
+                },
+                {
+                    params: { access_token: accessToken },
+                }
+            );
+
+            return response.data;
+        } catch (error) {
+            console.error('Error sending bot disclosure:', error.response?.data || error.message);
+            throw error;
+        }
+    }
+
+    /**
+     * Send message with Quick Replies (Human Escalation button)
+     */
+    async sendMessageWithQuickReplies(igAccountId, recipientId, text, quickReplies, accessToken) {
+        try {
+            const response = await axios.post(
+                `${GRAPH_API}/${igAccountId}/messages`,
+                {
+                    recipient: { id: recipientId },
+                    message: {
+                        text: text,
+                        quick_replies: quickReplies,
+                    },
+                },
+                {
+                    params: { access_token: accessToken },
+                }
+            );
+
+            return response.data;
+        } catch (error) {
+            console.error('Error sending message with quick replies:', error.response?.data || error.message);
+            throw error;
+        }
+    }
+
+    /**
+     * Check if message text contains human escalation keywords
+     */
+    isHumanEscalationRequest(messageText, keywords = null) {
+        const defaultKeywords = ['оператор', 'human', 'человек', 'помощь', 'менеджер', 'operator'];
+        const checkKeywords = keywords || defaultKeywords;
+        const lowerText = (messageText || '').toLowerCase();
+
+        return checkKeywords.some(keyword => lowerText.includes(keyword.toLowerCase()));
+    }
 }
 
 module.exports = new InstagramService();

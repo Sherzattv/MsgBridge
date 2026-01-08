@@ -31,6 +31,17 @@ CREATE TABLE instagram_accounts (
   -- API key for sending messages
   api_key TEXT UNIQUE,
   
+  -- Meta Compliance: Bot Disclosure
+  bot_disclosure_enabled BOOLEAN DEFAULT true,
+  bot_disclosure_text TEXT DEFAULT '👋 Привет! Это автоматизированный ответ.
+
+🤖 Вы общаетесь с ботом, который помогает обрабатывать сообщения.
+
+💬 Если хотите связаться с живым человеком, напишите "оператор" или "человек".',
+  
+  -- Meta Compliance: Human Escalation Keywords
+  human_escalation_keywords TEXT[] DEFAULT ARRAY['оператор', 'human', 'человек', 'помощь', 'менеджер', 'operator'],
+  
   -- Status
   is_active BOOLEAN DEFAULT true,
   
