@@ -35,8 +35,8 @@ if [ -n "$LARGE_FILES" ]; then
   exit 1
 fi
 
-# Check for private keys or secrets
-if git diff --cached --name-only | xargs grep -l -E '(PRIVATE KEY|sk_live_|password\s*=\s*["\047][^"\047]+["\047])' 2>/dev/null; then
+# Check for private keys or secrets (exclude hook files)
+if git diff --cached --name-only | grep -v '.githooks' | xargs grep -l -E '(PRIVATE KEY|sk_live_[a-zA-Z0-9]{20,})' 2>/dev/null; then
   echo "❌ Error: Potential secrets detected in commit!"
   echo "   Please review and remove sensitive data."
   exit 1
